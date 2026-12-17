@@ -15,7 +15,8 @@ const getProfile = async (userId) => {
         throw notFound('User not found.');
     }
 
-    return profile;
+    // MySQL returns the flag as 0/1
+    return { ...profile, has_password: Boolean(profile.has_password) };
 };
 
 // Update username and email; both must stay unique across accounts
@@ -57,11 +58,18 @@ const changePassword = async (userId, data = {}) => {
 
     validatePassword(newPassword, 'New password');
 
-    const passwordHash = await userModel.findPasswordHashById(userId);
+    const record = await userModel.findPasswordHashById(userId);
 
-    if (!passwordHash) {
+    if (!record) {
         throw notFound('User not found.');
     }
+
+    // Accounts created with Google sign-in have no password to change
+    if (!record.passwordHash) {
+        throw new Error('This account signs in with Google and has no password.');
+    }
+
+    const passwordHash = record.passwordHash;
 
     const matches = await bcrypt.compare(currentPassword, passwordHash);
 

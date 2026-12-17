@@ -3,7 +3,8 @@ const pool = require('../config/db');
 // Public profile fields (never the password hash)
 const findProfileById = async (userId) => {
     const [rows] = await pool.execute(
-        `SELECT id, username, email, role, status, created_at, updated_at
+        `SELECT id, username, email, role, status, created_at, updated_at,
+                (password_hash IS NOT NULL) AS has_password
          FROM users
          WHERE id = ?`,
         [userId]
@@ -12,13 +13,14 @@ const findProfileById = async (userId) => {
     return rows[0] || null;
 };
 
+// Returns { passwordHash } (null for a Google-only account), or null if there is no such user
 const findPasswordHashById = async (userId) => {
     const [rows] = await pool.execute(
         'SELECT password_hash FROM users WHERE id = ?',
         [userId]
     );
 
-    return rows[0] ? rows[0].password_hash : null;
+    return rows[0] ? { passwordHash: rows[0].password_hash } : null;
 };
 
 // Is the username or email used by an account other than this one?

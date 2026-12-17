@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getHomePath } from '../utils/roles';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 function Login() {
     const navigate = useNavigate();
@@ -99,6 +100,8 @@ function Login() {
                         {loading ? 'Logging in...' : 'Log in'}
                     </button>
                 </form>
+
+                <GoogleSignInButton onError={setError} text="signin_with" />
 
                 <p className="auth-footer">
                     <Link to="/forgot-password" state={{ email: formData.email }}>
