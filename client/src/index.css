@@ -120,6 +120,30 @@ body {
     text-decoration: underline;
 }
 
+/* Google sign-in */
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 16px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+.google-button {
+    display: flex;
+    justify-content: center;
+}
+
 /* Feedback messages */
 
 .message {

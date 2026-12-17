@@ -165,7 +165,11 @@ function Profile() {
         <div className="profile-page">
             <div className="profile-header">
                 <h1>My Profile</h1>
-                <p>Manage your account information and password.</p>
+                <p>
+                    {profile.has_password
+                        ? 'Manage your account information and password.'
+                        : 'Manage your account information.'}
+                </p>
             </div>
 
             <div className="profile-grid">
@@ -238,7 +242,8 @@ function Profile() {
                     </form>
                 </section>
 
-                {/* Change password */}
+                {/* Change password: hidden for accounts that sign in with Google only */}
+                {profile.has_password && (
                 <section className="profile-card">
                     <h2>Change password</h2>
 
@@ -306,6 +311,7 @@ function Profile() {
                         </button>
                     </form>
                 </section>
+                )}
             </div>
         </div>
     );

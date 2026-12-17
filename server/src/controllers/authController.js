@@ -92,6 +92,32 @@ const resendCode = async (req, res) => {
     }
 };
 
+// Sign a login token and shape the user object the client stores
+const buildLoginResponse = (user, message) => {
+    const token = jwt.sign(
+        {
+            id: user.id,
+            role: user.role
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: process.env.JWT_EXPIRES_IN || '1d'
+        }
+    );
+
+    return {
+        message,
+        token,
+        user: {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            has_password: Boolean(user.password_hash)
+        }
+    };
+};
+
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -118,10 +144,10 @@ const login = async (req, res) => {
             });
         }
 
-        const passwordMatches = await bcrypt.compare(
-            password,
-            user.password_hash
-        );
+        // Accounts created with Google have no password
+        const passwordMatches = user.password_hash
+            ? await bcrypt.compare(password, user.password_hash)
+            : false;
 
         if (!passwordMatches) {
             return res.status(401).json({
@@ -129,27 +155,9 @@ const login = async (req, res) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id: user.id,
-                role: user.role
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: process.env.JWT_EXPIRES_IN || '1d'
-            }
+        return res.status(200).json(
+            buildLoginResponse(user, 'Login successful.')
         );
-
-        return res.status(200).json({
-            message: 'Login successful.',
-            token,
-            user: {
-                id: user.id,
-                username: user.username,
-                email: user.email,
-                role: user.role
-            }
-        });
 
     } catch (error) {
         console.error('Login error:', error.message);
@@ -157,6 +165,19 @@ const login = async (req, res) => {
         return res.status(500).json({
             message: 'An error occurred during login.'
         });
+    }
+};
+
+const googleLogin = async (req, res) => {
+    try {
+        const user = await authService.loginWithGoogle(req.body?.credential);
+
+        return res.status(200).json(
+            buildLoginResponse(user, 'Login successful.')
+        );
+
+    } catch (error) {
+        return sendError(res, error, 'Google login');
     }
 };
 
@@ -215,6 +236,7 @@ module.exports = {
     verifyEmail,
     resendCode,
     login,
+    googleLogin,
     forgotPassword,
     resetPassword,
     getMe

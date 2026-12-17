@@ -46,6 +46,18 @@ export function AuthProvider({ children }) {
         return user;
     };
 
+    // Login with the credential (ID token) returned by Google
+    const loginWithGoogle = async (credential) => {
+        const response = await api.post('/auth/google', { credential });
+
+        const { token, user } = response.data;
+
+        localStorage.setItem('token', token);
+        setUser(user);
+
+        return user;
+    };
+
     // Logout function
     const logout = () => {
         localStorage.removeItem('token');
@@ -61,6 +73,7 @@ export function AuthProvider({ children }) {
         user,
         loading,
         login,
+        loginWithGoogle,
         logout,
         updateUser,
         isAuthenticated: Boolean(user)
